@@ -45,6 +45,9 @@ jobs:
     needs: [linting, build]
     runs-on: ubuntu-latest
     if: always() && needs.linting.result == 'success' && needs.build.result == 'success'
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Checkout code
@@ -53,7 +56,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
@@ -78,5 +81,3 @@ jobs:
       - name: Publish to npm
         if: steps.version-check.outputs.should_publish == 'true'
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

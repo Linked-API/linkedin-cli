@@ -55,6 +55,14 @@ export function mapLinkedApiErrorToCliError(error: LinkedApiError): TCliError {
         hint: 'Open the URL in the error to pick a plan. Your LinkedIn account stays connected.',
       };
 
+    case 'insufficientEnrichmentCredits':
+      return {
+        exitCode: EXIT_CODE.SUBSCRIPTION,
+        error: error.type,
+        message: error.message,
+        hint: 'Email lookups through the provider are paid with enrichment credits – buy a pack at https://app.linkedapi.io/enrichment. A lookup that finds nothing uses no credits.',
+      };
+
     case 'linkedinAccountSignedOut':
     case 'languageNotSupported':
       return {

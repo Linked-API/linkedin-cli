@@ -32,6 +32,10 @@ export default class PersonFetch extends BaseCommand {
       description: 'Include languages',
       default: false,
     }),
+    'contact-info': Flags.boolean({
+      description: 'Include contact info: email, phones, websites, birthday, connection date',
+      default: false,
+    }),
     posts: Flags.boolean({
       description: 'Include posts',
       default: false,
@@ -82,6 +86,7 @@ export default class PersonFetch extends BaseCommand {
     if (flags.education) params.retrieveEducation = true;
     if (flags.skills) params.retrieveSkills = true;
     if (flags.languages) params.retrieveLanguages = true;
+    if (flags['contact-info']) params.retrieveContactInfo = true;
     if (flags.posts) params.retrievePosts = true;
     if (flags.comments) params.retrieveComments = true;
     if (flags.reactions) params.retrieveReactions = true;

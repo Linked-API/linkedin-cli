@@ -124,6 +124,7 @@ linkedin person fetch <url> [flags]
 | `--education` | boolean | Include education history |
 | `--skills` | boolean | Include skills |
 | `--languages` | boolean | Include languages |
+| `--contact-info` | boolean | Include contact info: email, phones, websites, birthday, connection date. LinkedIn shows most of it only to 1st-degree connections; a missing value is `null` or `[]` |
 | `--posts` | boolean | Include recent posts |
 | `--comments` | boolean | Include recent comments |
 | `--reactions` | boolean | Include recent reactions |
@@ -146,7 +147,7 @@ linkedin person fetch https://www.linkedin.com/in/vprudnikoff --posts --posts-li
 
 # Everything
 linkedin person fetch https://www.linkedin.com/in/vprudnikoff \
-  --experience --education --skills --languages \
+  --experience --education --skills --languages --contact-info \
   --posts --comments --reactions --json
 ```
 
@@ -177,6 +178,52 @@ linkedin person search --term "revops engineer" --locations "San Francisco"
 linkedin person search --term "engineer" --current-companies "Linked API" --json
 linkedin person search --term "founder" --schools "MIT" --industries "Software Development" --limit 20 --json
 linkedin person search --url "https://www.linkedin.com/search/results/people/?keywords=CTO" --json
+```
+
+#### `person email`
+
+Find a person's email address by their LinkedIn profile URL: from their Contact info, from an email-finding provider, or both. A provider lookup uses 1 enrichment credit, and only when the provider finds an address; buy credits at [app.linkedapi.io/enrichment](https://app.linkedapi.io/enrichment). Contact info is free. With a paid source and no credits, the command fails with `insufficientEnrichmentCredits` (exit code 3).
+
+```bash
+linkedin person email <url> [flags]
+```
+
+| Arg | Required | Description |
+|-----|----------|-------------|
+| `url` | yes | LinkedIn profile URL |
+
+| Flag | Type | Description |
+|------|------|-------------|
+| `--source` | string | Where to look: `contactInfo` (default, free), `provider`, `contactInfoThenProvider` (the provider only when Contact info has no email) or `all` (both, always) |
+| `--require-work-email` | boolean | With `--source contactInfoThenProvider`: also call the provider when Contact info has only a personal or unknown address |
+
+The result has `emails` – each with `address`, `source` (`contactInfo` or `provider`), `type` (`work`, `personal` or `unknown`) and, on provider entries, `status` (`valid` or `probable`) – and `providerStatus`, which says whether the provider was called and whether a credit was used (only `found` uses one). The command opens the person's profile and, when it needs the company's website, their current company page; both count against the account's limits.
+
+```bash
+# Contact info only (free)
+linkedin person email https://www.linkedin.com/in/vprudnikoff
+
+# A work address at the lowest cost
+linkedin person email https://www.linkedin.com/in/vprudnikoff \
+  --source contactInfoThenProvider --require-work-email --json
+```
+
+#### `person find-by-email`
+
+Find the LinkedIn profile of the person behind an email address. The lookup uses 10 enrichment credits, and only when a profile is found; a lookup that finds nothing is free. With fewer than 10 credits, the command fails with `insufficientEnrichmentCredits` (exit code 3). It opens no LinkedIn page and counts against no account limit.
+
+```bash
+linkedin person find-by-email <email>
+```
+
+| Arg | Required | Description |
+|-----|----------|-------------|
+| `email` | yes | Email address to look up; professional addresses work best |
+
+The result has `personUrl` (`null` unless a profile is found) and `providerStatus` (`found`, `notFound`, `insufficientCredits` or `unavailable`). Pass the found URL to `person fetch` to read the profile.
+
+```bash
+linkedin person find-by-email jane.doe@acme.com --json
 ```
 
 ---
@@ -1391,7 +1438,7 @@ Key-value pairs for objects, tables for arrays.
 | 0 | Success (check `success` field – action may have returned an error like "person not found") |
 | 1 | General/unexpected error |
 | 2 | Missing or invalid tokens |
-| 3 | Subscription or plan required |
+| 3 | Subscription, plan or enrichment credits required |
 | 4 | LinkedIn account issue |
 | 5 | Invalid arguments |
 | 6 | Rate limited |
