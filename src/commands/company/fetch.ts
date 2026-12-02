@@ -29,6 +29,10 @@ export default class CompanyFetch extends BaseCommand {
       description: 'Include company posts',
       default: false,
     }),
+    jobs: Flags.boolean({
+      description: 'Include company jobs',
+      default: false,
+    }),
     'employees-limit': Flags.integer({
       description: 'Max employees to retrieve',
     }),
@@ -65,6 +69,21 @@ export default class CompanyFetch extends BaseCommand {
     'posts-since': Flags.string({
       description: 'Retrieve posts since ISO timestamp',
     }),
+    'jobs-limit': Flags.integer({
+      description: 'Max jobs to retrieve, up to 100 (default 25)',
+    }),
+    'jobs-location': Flags.string({
+      description: 'Location of the jobs (default United States)',
+    }),
+    'jobs-include-subsidiaries': Flags.boolean({
+      description:
+        "Include jobs of the companies LinkedIn groups with this one; read each job's companyName",
+      default: false,
+    }),
+    'jobs-date-posted': Flags.string({
+      description: 'Only jobs posted within this time',
+      options: ['anyTime', 'past24Hours', 'pastWeek', 'pastMonth'],
+    }),
   };
 
   static override examples = [
@@ -84,6 +103,7 @@ export default class CompanyFetch extends BaseCommand {
     if (flags.employees) params.retrieveEmployees = true;
     if (flags.dms) params.retrieveDMs = true;
     if (flags.posts) params.retrievePosts = true;
+    if (flags.jobs) params.retrieveJobs = true;
 
     if (flags.employees) {
       const config: Record<string, unknown> = {};
@@ -116,6 +136,15 @@ export default class CompanyFetch extends BaseCommand {
       if (flags['posts-limit']) config.limit = flags['posts-limit'];
       if (flags['posts-since']) config.since = flags['posts-since'];
       params.postsRetrievalConfig = config;
+    }
+
+    if (flags.jobs) {
+      const config: Record<string, unknown> = {};
+      if (flags['jobs-limit']) config.limit = flags['jobs-limit'];
+      if (flags['jobs-location']) config.location = flags['jobs-location'];
+      if (flags['jobs-include-subsidiaries']) config.includeSubsidiaries = true;
+      if (flags['jobs-date-posted']) config.datePosted = flags['jobs-date-posted'];
+      if (Object.keys(config).length > 0) params.jobsRetrievalConfig = config;
     }
 
     try {
