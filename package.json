@@ -1,6 +1,6 @@
 {
   "name": "@linkedapi/linkedin-cli",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "description": "AI-agent-friendly CLI for controlling LinkedIn accounts and retrieving real-time data.",
   "author": "Linked API",
   "license": "MIT",
@@ -43,7 +43,7 @@
     "ai-agent"
   ],
   "dependencies": {
-    "@linkedapi/node": "^2.5.4",
+    "@linkedapi/node": "^2.5.6",
     "@oclif/core": "^4.2.10"
   },
   "devDependencies": {
@@ -102,6 +102,9 @@
       },
       "stats": {
         "description": "Retrieve LinkedIn statistics"
+      },
+      "profile": {
+        "description": "Edit your own LinkedIn profile"
       },
       "navigator": {
         "description": "Sales Navigator operations"
