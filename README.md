@@ -385,6 +385,26 @@ Recruiter Lite messages carry `personRecruiterUrl`; their `personHashedUrl` and 
 
 With `--person`, the output carries `threads` next to `messages`: each thread has `threadId` (may be `null`), `type`, `personUrn`, `historyFrom` and `historyComplete`, and each message has `inboxMessageId`. If `historyComplete` is `false` and you need earlier messages, run `message get <person-url>` once.
 
+#### `inbox threads`
+
+List the conversations of the LinkedIn inbox, newest activity first. Covers the Focused inbox and one-to-one conversations with members; group chats, conversations with a company or a sponsored sender, the Other inbox and archived conversations are not included.
+
+```bash
+linkedin inbox threads [flags]
+```
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--limit` | integer | `50` | Maximum conversations to retrieve (1–500). |
+| `--newer-than` | string | — | Maximum age of the last activity: positive integer with `h`, `d`, `w` or `mo`, such as `12h`, `5d`, `2w`, `3mo`. Above three weeks, use months; other values are rejected. Omit for no age bound. |
+
+```bash
+linkedin inbox threads --json
+linkedin inbox threads --limit 100 --newer-than 2w --json
+```
+
+Each conversation has `threadId`, `name`, `lastMessageAt`, `hashedUrl`, `urn`, `headline` and `lastMessagePreview`; `hashedUrl`, `urn`, `headline` and `lastMessagePreview` may be `null`. To read a conversation's messages, run `message get <hashedUrl>`.
+
 ---
 
 ### Connections
@@ -502,6 +522,23 @@ linkedin connection withdraw https://www.linkedin.com/in/vprudnikoff
 linkedin connection withdraw https://www.linkedin.com/in/vprudnikoff --no-unfollow
 ```
 
+#### `connection withdraw-pending`
+
+Withdraw outgoing connection requests, oldest matching first.
+
+```bash
+linkedin connection withdraw-pending --older-than 3mo --limit 20 --json
+```
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--older-than` | string | — | Minimum age: positive integer with `h`, `d`, `w` or `mo`, such as `12h`, `5d`, `2w`, `3mo`. Above three weeks, use months; other values are rejected. Omit for no age filter. |
+| `--limit` | integer | `20` | Maximum requests to withdraw (1–50). |
+
+Returns no data. If no requests match, the call succeeds. Use `linkedin connection pending --json` to check the state afterwards.
+
+Withdrawals cannot be restored. LinkedIn blocks re-inviting the same person for up to three weeks.
+
 #### `connection accept`
 
 Accept an incoming invitation.
@@ -579,6 +616,27 @@ linkedin feed retrieve --limit 50 --json
 ---
 
 ### Posts
+
+#### `post save` / `post unsave`
+
+Save a post to the account’s saved list or remove it. Repeating either command leaves the requested saved state unchanged.
+
+```bash
+linkedin post save <url-or-urn> [flags]
+linkedin post unsave <url-or-urn> [flags]
+```
+
+#### `post saved`
+
+Retrieve saved posts, newest saved first. Returns the saved-list fields: URL, publication time, activity URN, author and text.
+
+```bash
+linkedin post saved --limit 20 --json
+```
+
+| Flag | Type | Description |
+|------|------|-------------|
+| `--limit` | integer | Maximum saved posts to retrieve (1–100, default 20) |
 
 #### `post fetch`
 
