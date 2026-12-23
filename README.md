@@ -387,7 +387,9 @@ With `--person`, the output carries `threads` next to `messages`: each thread ha
 
 #### `inbox threads`
 
-List the conversations of the LinkedIn inbox, newest activity first. Covers the Focused inbox and one-to-one conversations with members; group chats, conversations with a company or a sponsored sender, the Other inbox and archived conversations are not included.
+List one-to-one conversations with people, newest activity first. The standard inbox defaults to Focused; select another mailbox with `--folder`. Group chats and conversations with a company or a sponsored sender are excluded. Use `--nv` for the Sales Navigator inbox.
+
+The standard inbox reader can open conversations, marking them as read and sending read receipts where enabled. Sales Navigator reads open no conversations and mark nothing as read. Neither command stores the listing or enables inbox monitoring.
 
 ```bash
 linkedin inbox threads [flags]
@@ -397,13 +399,22 @@ linkedin inbox threads [flags]
 |------|------|---------|-------------|
 | `--limit` | integer | `50` | Maximum conversations to retrieve (1–500). |
 | `--newer-than` | string | — | Maximum age of the last activity: positive integer with `h`, `d`, `w` or `mo`, such as `12h`, `5d`, `2w`, `3mo`. Above three weeks, use months; other values are rejected. Omit for no age bound. |
+| `--older-than` | string | — | Minimum age of the last activity, in the same format. Must be shorter than `--newer-than` when both are given. |
+| `--folder` | string | `focused` | Standard inbox mailbox: `focused`, `other`, `archived` or `spam`. An unavailable mailbox returns `folderUnavailable`. Cannot be combined with `--nv`. |
+| `--nv` | boolean | `false` | Read the Sales Navigator inbox. Requires an active Sales Navigator subscription. |
+
+LinkedIn's new messaging page supports only `focused`; the other folders return `folderUnavailable` without reading anything. On the older page, a mailbox the account does not offer returns the same error. Retrying does not make the mailbox available.
 
 ```bash
 linkedin inbox threads --json
 linkedin inbox threads --limit 100 --newer-than 2w --json
+linkedin inbox threads --older-than 1d --folder archived --json
+linkedin inbox threads --nv --newer-than 2w --older-than 1d --json
 ```
 
-Each conversation has `threadId`, `name`, `lastMessageAt`, `hashedUrl`, `urn`, `headline` and `lastMessagePreview`; `hashedUrl`, `urn`, `headline` and `lastMessagePreview` may be `null`. To read a conversation's messages, run `message get <hashedUrl>`.
+Each standard conversation has `threadId`, `name`, `lastMessageAt`, `hashedUrl`, `urn`, `headline`, `lastMessagePreview`, `threadUrl`, `isInMail`, `isStarred`, `isMuted` and `isPendingMessageRequest`; all except `threadId`, `name` and `lastMessageAt` may be `null`. To load its messages, run `message get <hashedUrl>` when the listing includes a `hashedUrl`.
+
+Sales Navigator conversations have `threadId`, `name`, `lastMessageAt`, `hashedUrl` (or `null`), `urn`, `connectionDegree` (`1`, `2`, `3` or `null`), `lastMessagePreview` (or `null`), `messageCount` and `isArchived`. Group conversations, notes to yourself and unresolved counterparts are excluded. To reply in one, use `navigator message send --thread-id <id> <text>`; to load its messages, run `navigator message get <hashedUrl>`.
 
 ---
 
