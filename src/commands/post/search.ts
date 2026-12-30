@@ -12,7 +12,8 @@ export default class PostSearch extends BaseCommand {
   static override flags = {
     ...BaseCommand.baseFlags,
     term: Flags.string({
-      description: 'Search keyword or phrase, up to 50 characters',
+      description:
+        'Search keyword or phrase, up to 50 characters. May be left out when a member, company, --posted-by or --author-industries filter is specified',
     }),
     limit: Flags.integer({
       description: 'Max results to return, up to 100',
@@ -62,6 +63,7 @@ export default class PostSearch extends BaseCommand {
   static override examples = [
     '<%= config.bin %> post search --term "climate tech" --date-posted pastWeek --json',
     '<%= config.bin %> post search --term "product launch" --content-type images --sort latest --limit 20 --json',
+    '<%= config.bin %> post search --from-companies "Linked API" --sort latest --json',
     '<%= config.bin %> post search --term "hiring" --from-companies "Linked API" --posted-by "peopleYouFollow" --json',
     '<%= config.bin %> post search --term "ai" --from-members "Bill Gates,Example Person:urn:li:member:123456789" --mentioning-companies "Example Company:https://www.linkedin.com/company/example-company" --json',
   ];
